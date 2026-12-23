@@ -299,31 +299,45 @@ async function pourWater(from, to) {
   const endX = destinationRect.left + destinationRect.width / 2;
   const endY = destinationRect.top + 20;
 
-  // Create a moving stream of water.
-  const stream = document.createElement("div");
+  
+const stream = document.createElement("div");
 
-  stream.className = "pour-stream";
-  stream.style.background = color;
-  stream.style.color = color;
-  stream.style.left = (startX - 4) + "px";
-  stream.style.top = startY + "px";
+stream.className = "pour-stream";
+stream.style.setProperty("--pour-color", color);
 
-  document.body.appendChild(stream);
+stream.style.left = (startX - 6) + "px";
+stream.style.top = startY + "px";
 
-  // Animate from source to destination.
-  stream.getBoundingClientRect();
+document.body.appendChild(stream);
 
-  requestAnimationFrame(() => {
-    stream.style.transform =
-      `translate(${endX - startX}px, ${endY - startY}px)`;
+const animation = stream.animate(
+  [
+    {
+      transform: "translate(0px, 0px) scaleY(0.6)",
+      opacity: 1
+    },
+    {
+      transform: `translate(${endX - startX}px, ${endY - startY}px) scaleY(1)`,
+      opacity: 1
+    },
+    {
+      transform: `translate(${endX - startX}px, ${endY - startY}px) scaleY(0.2)`,
+      opacity: 0
+    }
+  ],
+  {
+    duration: 650,
+    easing: "ease-in-out",
+    fill: "forwards"
+  }
+);
 
-    stream.style.opacity = "0.2";
-  });
-
-  // Wait for the pouring animation.
-  await new Promise(resolve => setTimeout(resolve, 370));
-
+try {
+  await animation.finished;
+} finally {
   stream.remove();
+}
+
 
   // Move the actual water blocks.
   saveHistory();
