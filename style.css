@@ -370,16 +370,16 @@ footer {
   }
 }
 /* Water pouring animation */
+
 .pour-stream {
   position: fixed;
-  width: 9px;
-  height: 34px;
-  border-radius: 10px;
-  z-index: 100;
+  width: 12px;
+  height: 48px;
+  border-radius: 12px;
+  z-index: 9999;
   pointer-events: none;
-  transform-origin: top center;
-  transition:
-    transform 350ms ease-in,
-    opacity 350ms ease-in;
-  box-shadow: 0 0 8px currentColor;
+  background: var(--pour-color);
+  box-shadow: 0 0 12px var(--pour-color);
+  transform-origin: center;
 }
+
