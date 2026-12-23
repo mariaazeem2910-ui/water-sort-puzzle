@@ -369,3 +369,17 @@ footer {
     padding-right: 5px;
   }
 }
+/* Water pouring animation */
+.pour-stream {
+  position: fixed;
+  width: 9px;
+  height: 34px;
+  border-radius: 10px;
+  z-index: 100;
+  pointer-events: none;
+  transform-origin: top center;
+  transition:
+    transform 350ms ease-in,
+    opacity 350ms ease-in;
+  box-shadow: 0 0 8px currentColor;
+}
