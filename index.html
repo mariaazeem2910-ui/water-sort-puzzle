@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17182d">
+  <title>Water Sort Puzzle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game">
+
+  <header class="header">
+    <div class="logo">💧</div>
+    <div>
+      <h1>Water Sort</h1>
+      <p>Sort the colors, relax your mind!</p>
+    </div>
+  </header>
+
+  <section class="level-card">
+    <div>
+      <span class="small-label">CURRENT LEVEL</span>
+      <h2 id="level">Level 1</h2>
+    </div>
+    <div class="moves">
+      <span class="small-label">MOVES</span>
+      <strong id="moveCount">0</strong>
+    </div>
+  </section>
+
+  <main class="puzzle">
+    <div class="instruction" id="instruction">
+      Tap a tube to select it!
+    </div>
+
+    <div id="tubeContainer" class="tube-container"></div>
+
+    <div class="legend">
+      <span>🧪 Select a tube</span>
+      <span>💧 Pour the water</span>
+    </div>
+  </main>
+
+  <section class="controls">
+    <button id="undoBtn" class="control-btn" disabled>
+      ↶ Undo
+    </button>
+
+    <button id="restartBtn" class="control-btn">
+      ↻ Restart
+    </button>
+  </section>
+
+  <section class="help-card">
+    <div class="help-icon">💡</div>
+    <div>
+      <strong>How to play</strong>
+      <p>Move water between tubes. You can only pour onto the same color or into an empty tube. Fill each tube with one color to win!</p>
+    </div>
+  </section>
+
+  <footer>
+    WATER SORT PUZZLE · HAVE FUN! 💙
+  </footer>
+
+</div>
+
+<div id="winOverlay" class="overlay hidden">
+  <div class="win-card">
+    <div class="win-emoji">🎉🏆🎉</div>
+    <h2>Level Complete!</h2>
+    <p>You sorted all the colors!</p>
+    <div class="win-stats">
+      Moves: <strong id="finalMoves">0</strong>
+    </div>
+    <button id="nextBtn" class="next-btn">
+      Next Level →
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
