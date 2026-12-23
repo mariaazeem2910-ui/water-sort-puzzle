@@ -14,6 +14,7 @@ let selectedTube = null;
 let history = [];
 let initialTubes = [];
 let completed = false;
+let isPouring = false;
 
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -235,15 +236,14 @@ function saveHistory() {
   }
 }
 
-function pourWater(from, to) {
+
+async function pourWater(from, to) {
+  if (isPouring) return false;
+
   const source = state.tubes[from];
   const destination = state.tubes[to];
 
-  if (!source.length) {
-    return false;
-  }
-
-  if (destination.length >= CAPACITY) {
+  if (!source.length || destination.length >= CAPACITY) {
     return false;
   }
 
@@ -260,7 +260,6 @@ function pourWater(from, to) {
     return false;
   }
 
-  // Count consecutive matching top units.
   let count = 0;
 
   for (let i = source.length - 1; i >= 0; i--) {
@@ -271,9 +270,62 @@ function pourWater(from, to) {
     }
   }
 
-  const freeSpace = CAPACITY - destination.length;
-  const amount = Math.min(count, freeSpace);
+  const amount = Math.min(
+    count,
+    CAPACITY - destination.length
+  );
 
+  const sourceElement = document.querySelector(
+    `.tube[data-index="${from}"]`
+  );
+
+  const destinationElement = document.querySelector(
+    `.tube[data-index="${to}"]`
+  );
+
+  if (!sourceElement || !destinationElement) {
+    return false;
+  }
+
+  isPouring = true;
+
+  const sourceRect = sourceElement.getBoundingClientRect();
+  const destinationRect =
+    destinationElement.getBoundingClientRect();
+
+  const startX = sourceRect.left + sourceRect.width / 2;
+  const startY = sourceRect.top + 20;
+
+  const endX = destinationRect.left + destinationRect.width / 2;
+  const endY = destinationRect.top + 20;
+
+  // Create a moving stream of water.
+  const stream = document.createElement("div");
+
+  stream.className = "pour-stream";
+  stream.style.background = color;
+  stream.style.color = color;
+  stream.style.left = (startX - 4) + "px";
+  stream.style.top = startY + "px";
+
+  document.body.appendChild(stream);
+
+  // Animate from source to destination.
+  stream.getBoundingClientRect();
+
+  requestAnimationFrame(() => {
+    stream.style.transform =
+      `translate(${endX - startX}px, ${endY - startY}px)`;
+
+    stream.style.opacity = "0.2";
+  });
+
+  // Wait for the pouring animation.
+  await new Promise(resolve => setTimeout(resolve, 370));
+
+  stream.remove();
+
+  // Move the actual water blocks.
   saveHistory();
 
   const poured = source.splice(
@@ -285,6 +337,7 @@ function pourWater(from, to) {
 
   state.moves++;
   selectedTube = null;
+  isPouring = false;
 
   render();
   saveGame();
@@ -296,7 +349,11 @@ function pourWater(from, to) {
   return true;
 }
 
-function selectTube(index) {
+
+  
+
+async function selectTube(index) {
+  if (isPouring) return;
   if (completed) return;
 
   if (selectedTube === null) {
@@ -316,8 +373,7 @@ function selectTube(index) {
     return;
   }
 
-  const success = pourWater(selectedTube, index);
-
+const success = await pourWater(selectedTube, index);  
   if (!success) {
     if (state.tubes[index].length > 0) {
       selectedTube = index;
@@ -344,6 +400,7 @@ document.getElementById("tubeContainer")
 // Undo previous move.
 document.getElementById("undoBtn")
   .addEventListener("click", () => {
+    if (isPouring) return;
     if (!history.length || completed) return;
 
     const previous = history.pop();
@@ -361,6 +418,7 @@ document.getElementById("undoBtn")
 // Restart current puzzle.
 document.getElementById("restartBtn")
   .addEventListener("click", () => {
+    if (isPouring) return;
     state.tubes = JSON.parse(
       JSON.stringify(initialTubes)
     );
