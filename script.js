@@ -318,6 +318,35 @@ stream.style.width = distance + "px";
 
 document.body.appendChild(stream);
 
+// Tilt the source tube towards the destination.
+const tiltDirection = endX > startX ? 18 : -18;
+
+const tiltAnimation = sourceElement.animate(
+  [
+    {
+      transform: "translateY(-12px) rotate(0deg)"
+    },
+    {
+      transform:
+        `translateY(-8px) rotate(${tiltDirection}deg)`,
+      offset: 0.3
+    },
+    {
+      transform:
+        `translateY(-8px) rotate(${tiltDirection}deg)`,
+      offset: 0.7
+    },
+    {
+      transform: "translateY(-12px) rotate(0deg)"
+    }
+  ],
+  {
+    duration: 650,
+    easing: "ease-in-out",
+    fill: "forwards"
+  }
+);
+
 const animation = stream.animate(
   [
     {
@@ -341,7 +370,10 @@ const animation = stream.animate(
 );
 
 try {
-  await animation.finished;
+  await Promise.all([
+  animation.finished,
+  tiltAnimation.finished
+]);
 } finally {
   stream.remove();
 }
