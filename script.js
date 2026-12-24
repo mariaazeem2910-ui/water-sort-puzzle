@@ -301,43 +301,18 @@ async function pourWater(from, to) {
 
   
 
-const stream = document.createElement("div");
 
-stream.className = "pour-stream";
-stream.style.setProperty("--pour-color", color);
-
-const dx = endX - startX;
-const dy = endY - startY;
-
-const distance = Math.sqrt(dx * dx + dy * dy);
-const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
-stream.style.left = startX + "px";
-stream.style.top = startY + "px";
-stream.style.width = distance + "px";
-
-document.body.appendChild(stream);
-
-// Tilt the source tube towards the destination.
+// Calculate the pouring direction.
 const tiltDirection = endX > startX ? 18 : -18;
 
+// Tilt the source tube around its bottom edge.
 const tiltAnimation = sourceElement.animate(
   [
     {
       transform: "translateY(-12px) rotate(0deg)"
     },
     {
-      transform:
-        `translateY(-8px) rotate(${tiltDirection}deg)`,
-      offset: 0.3
-    },
-    {
-      transform:
-        `translateY(-8px) rotate(${tiltDirection}deg)`,
-      offset: 0.7
-    },
-    {
-      transform: "translateY(-12px) rotate(0deg)"
+      transform: `translateY(-12px) rotate(${tiltDirection}deg)`
     }
   ],
   {
@@ -347,18 +322,55 @@ const tiltAnimation = sourceElement.animate(
   }
 );
 
-const animation = stream.animate(
+// Create an SVG layer for the curved water stream.
+const svgNS = "http://www.w3.org/2000/svg";
+
+const svg = document.createElementNS(svgNS, "svg");
+svg.classList.add("pour-svg");
+
+svg.setAttribute(
+  "viewBox",
+  `0 0 ${window.innerWidth} ${window.innerHeight}`
+);
+
+const path = document.createElementNS(svgNS, "path");
+
+const dx = endX - startX;
+const controlX = startX + dx / 2;
+const controlY = Math.min(startY, endY) - 65;
+
+const pathData =
+  `M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`;
+
+path.setAttribute("d", pathData);
+path.setAttribute("fill", "none");
+path.setAttribute("stroke", color);
+path.setAttribute("stroke-width", "9");
+path.setAttribute("stroke-linecap", "round");
+
+path.style.filter = `drop-shadow(0 0 5px ${color})`;
+
+svg.appendChild(path);
+document.body.appendChild(svg);
+
+// Animate the curved stream.
+const pathLength = path.getTotalLength();
+
+path.style.strokeDasharray = pathLength;
+path.style.strokeDashoffset = pathLength;
+
+const flowAnimation = path.animate(
   [
     {
-      transform: `rotate(${angle}deg) scaleX(0)`,
+      strokeDashoffset: pathLength,
       opacity: 0
     },
     {
-      transform: `rotate(${angle}deg) scaleX(1)`,
+      strokeDashoffset: 0,
       opacity: 1
     },
     {
-      transform: `rotate(${angle}deg) scaleX(1)`,
+      strokeDashoffset: 0,
       opacity: 0
     }
   ],
@@ -371,13 +383,12 @@ const animation = stream.animate(
 
 try {
   await Promise.all([
-  animation.finished,
-  tiltAnimation.finished
-]);
+    tiltAnimation.finished,
+    flowAnimation.finished
+  ]);
 } finally {
-  stream.remove();
+  svg.remove();
 }
-
 
 
   // Move the actual water blocks.
