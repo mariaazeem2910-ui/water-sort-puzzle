@@ -300,28 +300,36 @@ async function pourWater(from, to) {
   const endY = destinationRect.top + 20;
 
   
+
 const stream = document.createElement("div");
 
 stream.className = "pour-stream";
 stream.style.setProperty("--pour-color", color);
 
-stream.style.left = (startX - 6) + "px";
+const dx = endX - startX;
+const dy = endY - startY;
+
+const distance = Math.sqrt(dx * dx + dy * dy);
+const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+stream.style.left = startX + "px";
 stream.style.top = startY + "px";
+stream.style.width = distance + "px";
 
 document.body.appendChild(stream);
 
 const animation = stream.animate(
   [
     {
-      transform: "translate(0px, 0px) scaleY(0.6)",
+      transform: `rotate(${angle}deg) scaleX(0)`,
+      opacity: 0
+    },
+    {
+      transform: `rotate(${angle}deg) scaleX(1)`,
       opacity: 1
     },
     {
-      transform: `translate(${endX - startX}px, ${endY - startY}px) scaleY(1)`,
-      opacity: 1
-    },
-    {
-      transform: `translate(${endX - startX}px, ${endY - startY}px) scaleY(0.2)`,
+      transform: `rotate(${angle}deg) scaleX(1)`,
       opacity: 0
     }
   ],
@@ -337,6 +345,7 @@ try {
 } finally {
   stream.remove();
 }
+
 
 
   // Move the actual water blocks.
