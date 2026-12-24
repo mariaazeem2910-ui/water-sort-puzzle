@@ -384,4 +384,18 @@ footer {
     0 0 16px var(--pour-color);
   transform-origin: left center;
 }
+/* Realistic tube rotation */
+.tube {
+  transform-origin: bottom center;
+}
 
+/* Curved pouring animation */
+.pour-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 99999;
+}
